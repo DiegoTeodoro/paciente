@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Clínica • Agendamento de Consulta</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <h1>Agendamento de Consulta</h1>
+        <p class="subtitle">Cadastre, confirme, remarque ou cancele consultas de pacientes.</p>
+      </div>
+
+      <div class="actions">
+        <button id="btnNovo" class="btn primary" type="button">+ Novo agendamento</button>
+        <button id="btnLimparTudo" class="btn danger" type="button" title="Apaga todos os agendamentos">Limpar tudo</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- FORM -->
+      <section class="panel" id="panelForm">
+        <div class="panel-head">
+          <h2 id="formTitle">Novo agendamento</h2>
+          <span class="badge" id="modeBadge">Criando</span>
+        </div>
+
+        <form id="formAgendamento" autocomplete="off">
+          <div class="form-grid">
+            <div class="field">
+              <label for="nome">Nome do paciente *</label>
+              <input id="nome" name="nome" type="text" placeholder="Ex.: Diego Teodoro" />
+              <small class="error" data-error-for="nome"></small>
+            </div>
+
+            <div class="field">
+              <label for="cpf">CPF (opcional)</label>
+              <input id="cpf" name="cpf" type="text" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" />
+              <small class="hint">Preenchimento automático de pontuação.</small>
+            </div>
+
+            <div class="field">
+              <label for="telefone">Telefone *</label>
+              <input id="telefone" name="telefone" type="text" inputmode="numeric" placeholder="(11) 99999-9999" maxlength="15" />
+              <small class="error" data-error-for="telefone"></small>
+            </div>
+
+            <div class="field">
+              <label for="email">E-mail (opcional)</label>
+              <input id="email" name="email" type="email" placeholder="paciente@email.com" />
+              <small class="hint">Usado para envio de lembretes (se houver).</small>
+            </div>
+
+            <div class="field">
+              <label for="especialidade">Especialidade *</label>
+              <select id="especialidade" name="especialidade">
+                <option value="">Selecione</option>
+                <option>Clínico Geral</option>
+                <option>Cardiologia</option>
+                <option>Dermatologia</option>
+                <option>Ortopedia</option>
+                <option>Pediatria</option>
+                <option>Odontologia</option>
+              </select>
+              <small class="error" data-error-for="especialidade"></small>
+            </div>
+
+            <div class="field">
+              <label for="medico">Médico(a) *</label>
+              <input id="medico" name="medico" type="text" placeholder="Ex.: Dra. Ana Lima" />
+              <small class="error" data-error-for="medico"></small>
+            </div>
+
+            <div class="field">
+              <label for="data">Data *</label>
+              <input id="data" name="data" type="date" />
+              <small class="error" data-error-for="data"></small>
+            </div>
+
+            <div class="field">
+              <label for="inicio">Horário início *</label>
+              <input id="inicio" name="inicio" type="time" />
+              <small class="error" data-error-for="inicio"></small>
+            </div>
+
+            <div class="field">
+              <label for="fim">Horário fim *</label>
+              <input id="fim" name="fim" type="time" />
+              <small class="error" data-error-for="fim"></small>
+            </div>
+
+            <div class="field">
+              <label for="tipo">Tipo *</label>
+              <select id="tipo" name="tipo">
+                <option value="">Selecione</option>
+                <option>Presencial</option>
+                <option>Teleconsulta</option>
+              </select>
+              <small class="error" data-error-for="tipo"></small>
+            </div>
+
+            <div class="field full">
+              <label for="observacoes">Observações (opcional)</label>
+              <textarea id="observacoes" name="observacoes" rows="3" placeholder="Ex.: retorno, sintomas, exames..."></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn ghost" id="btnCancelarEdicao" type="button">Cancelar</button>
+            <button class="btn primary" id="btnSalvar" type="submit">Salvar agendamento</button>
+          </div>
+
+          <div class="toast" id="toast" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <!-- LISTA -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Agenda</h2>
+          <div class="tools">
+            <div class="search">
+              <input id="busca" type="text" placeholder="Buscar por paciente, médico, especialidade..." />
+            </div>
+            <select id="filtroStatus" class="mini">
+              <option value="TODOS">Todos</option>
+              <option value="AGENDADA">Agendada</option>
+              <option value="CONFIRMADA">Confirmada</option>
+              <option value="CANCELADA">Cancelada</option>
+            </select>
+            <select id="ordenacao" class="mini">
+              <option value="DATA_ASC">Data ↑</option>
+              <option value="DATA_DESC">Data ↓</option>
+              <option value="PACIENTE_ASC">Paciente A→Z</option>
+              <option value="PACIENTE_DESC">Paciente Z→A</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="summary">
+          <div class="pill" id="pillTotal">Total: 0</div>
+          <div class="pill ok" id="pillConfirmadas">Confirmadas: 0</div>
+          <div class="pill warn" id="pillAgendadas">Agendadas: 0</div>
+          <div class="pill bad" id="pillCanceladas">Canceladas: 0</div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table" aria-label="Lista de agendamentos">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Horário</th>
+                <th>Paciente</th>
+                <th>Médico</th>
+                <th>Tipo</th>
+                <th>Status</th>
+                <th class="right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody">
+              <!-- JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="empty" id="emptyState">
+          <div class="empty-card">
+            <h3>Nenhum agendamento ainda</h3>
+            <p>Crie um novo agendamento para começar.</p>
+            <button class="btn primary" id="btnCriarPrimeiro" type="button">+ Criar primeiro</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Demo • Agendamento (HTML/CSS/JS) • Dados salvos no seu navegador</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
